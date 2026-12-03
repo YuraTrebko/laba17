@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookFlow — Інтерактивний прототип MVP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: 'var(--brand-50)',
+              100: 'var(--brand-100)',
+              500: 'var(--brand-500)',
+              600: 'var(--brand-600)',
+              700: 'var(--brand-700)',
+              900: 'var(--brand-900)',
+            },
+            accent: {
+              500: 'var(--accent-500)',
+              600: 'var(--accent-600)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root, [data-theme="emerald"] {
+      --bg-page: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3EFEA;
+      --text-main: #1C1917;
+      --text-muted: #57534E;
+      --border-color: #E7E5E4;
+      --brand-50: #ECFDF5;
+      --brand-100: #D1FAE5;
+      --brand-500: #146C43;
+      --brand-600: #0F5132;
+      --brand-700: #0A3622;
+      --brand-900: #051B11;
+      --accent-500: #E05A47;
+      --accent-600: #C84836;
+      --dark-card-bg: #1C1917;
+      --dark-card-sub: #292524;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0B0F19;
+      --bg-surface: #131B2E;
+      --bg-subtle: #1E293B;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border-color: #1E293B;
+      --brand-50: rgba(16, 185, 129, 0.12);
+      --brand-100: rgba(16, 185, 129, 0.25);
+      --brand-500: #10B981;
+      --brand-600: #059669;
+      --brand-700: #34D399;
+      --brand-900: #ECFDF5;
+      --accent-500: #F43F5E;
+      --accent-600: #E11D48;
+      --dark-card-bg: #0F172A;
+      --dark-card-sub: #1E293B;
+    }
+
+    [data-theme="lavender"] {
+      --bg-page: #FAF7FF;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3EFFE;
+      --text-main: #1E1B4B;
+      --text-muted: #5B5778;
+      --border-color: #E5DDFB;
+      --brand-50: #F3E8FF;
+      --brand-100: #E9D5FF;
+      --brand-500: #7E22CE;
+      --brand-600: #6B21A8;
+      --brand-700: #581C87;
+      --brand-900: #3B0764;
+      --accent-500: #D97706;
+      --accent-600: #B45309;
+      --dark-card-bg: #1E1B4B;
+      --dark-card-sub: #312E81;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Адаптація базових класів під CSS-змінні для підтримки всіх палітр */
+    .bg-white { background-color: var(--bg-surface) !important; }
+    .bg-slate-50, .bg-slate-100 { background-color: var(--bg-subtle) !important; }
+    .text-slate-900, .text-slate-800 { color: var(--text-main) !important; }
+    .text-slate-600, .text-slate-500 { color: var(--text-muted) !important; }
+    .border-slate-200, .border-slate-100, .border-slate-300 { border-color: var(--border-color) !important; }
+    .bg-slate-900 { background-color: var(--dark-card-bg) !important; color: #F8FAFC !important; }
+    .bg-slate-800, .bg-slate-800\/70 { background-color: var(--dark-card-sub) !important; }
+    .bg-slate-900 .text-slate-900, .bg-slate-900 .text-white { color: #F8FAFC !important; }
+    .bg-slate-900 .text-slate-300, .bg-slate-900 .text-slate-400 { color: #CBD5E1 !important; }
+
+    .tab-active {
+      background-color: var(--brand-600) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 12px rgba(15, 81, 50, 0.25);
+    }
+    .tab-inactive {
+      color: var(--text-muted);
+    }
+    .tab-inactive:hover {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-subtle); }
+    ::-webkit-scrollbar-thumb { background: var(--brand-500); border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased" data-theme="emerald">
+
+  <!-- TOP DEMO NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchView('landing')">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md">
+          <i class="fa-solid fa-calendar-check text-lg"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-xl tracking-tight text-slate-900">Book<span class="text-brand-600">Flow</span></span>
+          <span class="hidden xl:inline-block ml-2 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">MVP Demo</span>
+        </div>
+      </div>
+
+      <!-- View Switcher Tabs (For Pitch Defense) -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full" aria-label="Режими демонстрації">
+        <button id="nav-landing" onclick="switchView('landing')" class="tab-active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-rocket"></i>
+          <span>Лендінг та Тарифи</span>
+        </button>
+        <button id="nav-booking" onclick="switchView('booking')" class="tab-inactive px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span>Віджет запису (Клієнт)</span>
+        </button>
+        <button id="nav-dashboard" onclick="switchView('dashboard')" class="tab-inactive px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Кабінет майстра</span>
+          <span id="badge-count" class="ml-1 bg-accent-500 text-white text-[11px] font-bold px-1.5 py-0.2 rounded-full">6</span>
+        </button>
+      </nav>
+
+      <!-- Theme Palette Selector -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="relative flex items-center bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
+          <i class="fa-solid fa-palette text-brand-600 text-xs mr-2"></i>
+          <select id="theme-selector" onchange="changeTheme(this.value)" aria-label="Вибір кольорової палітри" class="bg-transparent text-xs font-bold text-slate-900 outline-none cursor-pointer pr-1">
+            <option value="emerald">Смарагд і Теракота</option>
+            <option value="dark">Глибокий Темний / Неон</option>
+            <option value="lavender">Лавандовий та Бурштиновий</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-grow">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: LANDING PAGE & PRICING (Лендінг та Тарифи)                     -->
+    <!-- ===================================================================== -->
+    <section id="view-landing" class="fade-in">
+      <!-- Hero Section -->
+      <div class="relative overflow-hidden bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+          <div class="grid lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-xs font-bold">
+                <span class="w-2 h-2 rounded-full bg-accent-500 animate-pulse"></span>
+                Створено для майстрів, репетиторів, барберів та студій
+              </div>
+              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+                Менше неявок завдяки <span class="text-brand-600">автонагадуванням 24/7</span>
+              </h1>
+              <p class="text-lg sm:text-xl text-slate-600 max-w-2xl leading-relaxed">
+                Забудьте про хаос у Viber, Instagram Direct та паперових зошитах. Ваші клієнти записуються за 2 кліки без встановлення додатків, а BookFlow автоматично нагадує про візит.
+              </p>
+              <div class="flex flex-wrap items-center gap-4 pt-2">
+                <button onclick="switchView('booking')" class="px-6 py-3.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-bold text-base shadow-lg transition flex items-center gap-2">
+                  <span>Спробувати запис клієнта</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <button onclick="switchView('dashboard')" class="px-6 py-3.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-100 font-bold text-base transition flex items-center gap-2">
+                  <i class="fa-solid fa-desktop"></i>
+                  <span>Відкрити кабінет майстра</span>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-6 pt-3 text-sm text-slate-500 font-medium">
+                <span><i class="fa-solid fa-check text-brand-600 mr-1.5"></i>Запуск за 3 хвилини</span>
+                <span><i class="fa-solid fa-check text-brand-600 mr-1.5"></i>Безкоштовний тариф назавжди</span>
+                <span><i class="fa-solid fa-shield-halved text-brand-600 mr-1.5"></i>Відповідність GDPR</span>
+              </div>
+            </div>
+
+            <!-- Interactive ROI / No-Show Loss Calculator -->
+            <div class="lg:col-span-5">
+              <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-2xl border border-slate-800">
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Калькулятор втрат (CustDev)</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-accent-500 text-white text-xs font-bold">-58% неявок</span>
+                </div>
+                <h3 class="text-xl font-bold mb-6">Скільки грошей ви втрачаєте через неявки клієнтів?</h3>
+
+                <div class="space-y-5">
+                  <div>
+                    <div class="flex justify-between text-sm mb-1.5">
+                      <span class="text-slate-300">Неявок / скасувань на місяць:</span>
+                      <span id="calc-noshows-val" class="font-bold text-white text-base">5 візитів</span>
+                    </div>
+                    <input id="calc-noshows" type="range" min="1" max="20" value="5" oninput="updateCalculator()" class="w-full accent-accent-500 cursor-pointer">
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-sm mb-1.5">
+                      <span class="text-slate-300">Середній чек послуги ($):</span>
+                      <span id="calc-price-val" class="font-bold text-white text-base">22 $</span>
+                    </div>
+                    <input id="calc-price" type="range" min="10" max="80" step="2" value="22" oninput="updateCalculator()" class="w-full accent-accent-500 cursor-pointer">
+                  </div>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-slate-700 grid grid-cols-2 gap-4">
+                  <div class="bg-slate-800/70 rounded-xl p-4">
+                    <p class="text-xs text-slate-400 mb-1">Поточні втрати / міс</p>
+                    <p id="calc-loss" class="text-2xl font-extrabold text-rose-400">110 $</p>
+                  </div>
+                  <div class="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-4">
+                    <p class="text-xs text-emerald-300 mb-1">Збережете з BookFlow</p>
+                    <p id="calc-saved" class="text-2xl font-extrabold text-emerald-400">+64 $/міс</p>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-400 mt-4 text-center">
+                  Тариф <strong class="text-white">Pro (27 $/міс)</strong> окупається вже після 2 врятованих візитів!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing Section (Good-Better-Best + Penetration Strategy) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+          <p class="text-xs font-bold uppercase tracking-wider text-brand-600 mb-2">Тарифна сітка (Good-Better-Best)</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">Прозорі тарифи, що ростуть разом із бізнесом</h2>
+          <p class="text-slate-600 mb-6">Стратегія проникнення: фіксуємо стартову ціну (Grandfathering) на 12 місяців для перших клієнтів.</p>
+
+          <!-- Billing Toggles -->
+          <div class="inline-flex flex-wrap items-center justify-center gap-4 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+            <label class="inline-flex items-center gap-2 cursor-pointer px-3 py-1.5 rounded-xl hover:bg-slate-50">
+              <input type="checkbox" id="toggle-launch" checked onchange="renderPricing()" class="w-4 h-4 accent-brand-600 rounded">
+              <span class="text-sm font-bold text-slate-800">Ціна запуску (12 міс. Grandfathering)</span>
+              <span class="text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-100 px-2 py-0.5 rounded-full">Старт</span>
+            </label>
+            <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+            <label class="inline-flex items-center gap-2 cursor-pointer px-3 py-1.5 rounded-xl hover:bg-slate-50">
+              <input type="checkbox" id="toggle-annual" onchange="renderPricing()" class="w-4 h-4 accent-accent-500 rounded">
+              <span class="text-sm font-bold text-slate-800">Річна оплата</span>
+              <span class="text-[11px] font-bold bg-accent-500 text-white px-2 py-0.5 rounded-full">-20%</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4 Pricing Cards -->
+        <div id="pricing-grid" class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: CLIENT BOOKING FLOW (Публічна сторінка запису клієнта)         -->
+    <!-- ===================================================================== -->
+    <section id="view-booking" class="hidden fade-in py-10 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 text-xs font-bold mb-2">
+            Демонстрація клієнтського шляху (без встановлення додатку)
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Публічне посилання майстра: <span class="text-brand-600">bookflow.ua/olena-nails</span></h2>
+          <p class="text-sm text-slate-500 mt-1">Створіть тестовий запис — він миттєво з’явиться у вкладці <strong>«Кабінет майстра»</strong>!</p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Specialist Profile Sidebar -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center gap-4 mb-5">
+              <div class="w-16 h-16 rounded-2xl bg-brand-600 text-white flex items-center justify-center text-2xl font-extrabold shadow-md">
+                ОК
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h3 class="font-bold text-lg text-slate-900">Олена Коваленко</h3>
+                  <i class="fa-solid fa-circle-check text-brand-600 text-sm" title="Перевірений майстер"></i>
+                </div>
+                <p class="text-sm text-slate-500">Топ-майстер манікюру • Студія «Aura»</p>
+                <div class="flex items-center gap-1 text-xs text-amber-500 font-bold mt-1">
+                  <i class="fa-solid fa-star"></i> 4.98 <span class="text-slate-400 font-normal">(124 відгуки)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3 text-sm text-slate-600 border-t border-slate-100 pt-4">
+              <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-location-dot text-accent-500 w-4"></i>
+                <span>м. Київ, вул. Саксаганського, 42</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-bell text-brand-600 w-4"></i>
+                <span>Автонагадування у Telegram за 24 год та 2 год</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-shield-halved text-brand-600 w-4"></i>
+                <span>Мінімізація даних (GDPR Compliant)</span>
+              </div>
+            </div>
+
+            <!-- Selected Summary Box -->
+            <div id="booking-summary-card" class="mt-6 bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Ваш вибір</p>
+              <p id="summary-service" class="text-sm font-bold text-slate-900">Комбінований манікюр + гель-лак</p>
+              <p id="summary-datetime" class="text-xs text-slate-600"><i class="fa-regular fa-clock mr-1"></i> Завтра, 14:00 (90 хв)</p>
+              <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
+                <span class="text-xs text-slate-500">До сплати на місці:</span>
+                <span id="summary-price" class="text-base font-extrabold text-brand-600">750 ₴ (18 $)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Booking Interactive Widget -->
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+            <!-- Step Indicator -->
+            <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+              <div class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-bold">
+                <span id="step-ind-1" class="text-brand-600 flex items-center gap-1.5">
+                  <span class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs">1</span> Послуга
+                </span>
+                <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+                <span id="step-ind-2" class="text-slate-400 flex items-center gap-1.5">
+                  <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs">2</span> Дата і час
+                </span>
+                <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+                <span id="step-ind-3" class="text-slate-400 flex items-center gap-1.5">
+                  <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs">3</span> Контакти
+                </span>
+              </div>
+              <span class="text-[11px] text-slate-400 hidden sm:inline">Powered by BookFlow</span>
+            </div>
+
+            <div class="p-6 sm:p-8">
+              <!-- STEP 1: Select Service -->
+              <div id="booking-step-1" class="space-y-4">
+                <h3 class="text-xl font-bold text-slate-900 mb-4">Оберіть послугу</h3>
+                <div id="services-list" class="space-y-3">
+                  <!-- Populated by JS -->
+                </div>
+                <div class="pt-4 flex justify-end">
+                  <button onclick="goToBookingStep(2)" class="px-6 py-3 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-bold text-sm transition shadow-md">
+                    Далі: Обрати час <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- STEP 2: Select Date & Time -->
+              <div id="booking-step-2" class="hidden space-y-6">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xl font-bold text-slate-900">Оберіть дату та зручний час</h3>
+                  <button onclick="goToBookingStep(1)" class="text-sm text-slate-500 hover:text-slate-800 font-semibold">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Назад
+                  </button>
+                </div>
+
+                <!-- Date Pills -->
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Доступні дні</label>
+                  <div id="date-slots" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+
+                <!-- Time Pills -->
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Вільні вікна</label>
+                  <div id="time-slots" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+
+                <div class="pt-4 flex justify-end">
+                  <button onclick="goToBookingStep(3)" class="px-6 py-3 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-bold text-sm transition shadow-md">
+                    Далі: Ваші дані <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- STEP 3: Client Details + GDPR Checkboxes (from Lab 9) -->
+              <div id="booking-step-3" class="hidden space-y-5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xl font-bold text-slate-900">Контактні дані для нагадування</h3>
+                  <button onclick="goToBookingStep(2)" class="text-sm text-slate-500 hover:text-slate-800 font-semibold">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Назад
+                  </button>
+                </div>
+
+                <div class="bg-brand-50 border border-brand-100 rounded-xl p-3.5 text-xs text-brand-900 flex items-start gap-2.5">
+                  <i class="fa-solid fa-lock text-brand-600 mt-0.5"></i>
+                  <span><strong>Принцип мінімізації даних (GDPR):</strong> ми запитуємо лише ім'я, e-mail та за бажанням телефон для надсилання нагадувань про візит.</span>
+                </div>
+
+                <form id="client-booking-form" onsubmit="submitClientBooking(event)" class="space-y-4">
+                  <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-sm font-bold text-slate-700 mb-1">Ваше ім’я <span class="text-accent-500">*</span></label>
+                      <input type="text" id="client-name" required placeholder="Наприклад: Марія Шевченко" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm text-slate-900">
+                    </div>
+                    <div>
+                      <label class="block text-sm font-bold text-slate-700 mb-1">E-mail (для підтвердження) <span class="text-accent-500">*</span></label>
+                      <input type="email" id="client-email" required placeholder="maria@example.com" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm text-slate-900">
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Телефон / Telegram <span class="text-slate-400 font-normal">(необов’язково, для SMS/TG-нагадувань)</span></label>
+                    <input type="tel" id="client-phone" placeholder="+38 (067) 000-00-00" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm text-slate-900">
+                  </div>
+
+                  <!-- GDPR Checkboxes (Strictly unchecked by default as per Lab 9) -->
+                  <div class="space-y-3 pt-2 border-t border-slate-100">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                      <input type="checkbox" id="gdpr-terms" required class="mt-1 w-4 h-4 accent-brand-600 rounded">
+                      <span class="text-xs text-slate-600 leading-relaxed">
+                        Я ознайомився(лась) з <a href="#" onclick="event.preventDefault(); showToast('Відкрито Політику конфіденційності (версія 1.2)')" class="text-brand-600 underline font-semibold">Політикою конфіденційності</a> та Умовами використання (підстава обробки — виконання договору запису). <span class="text-accent-500">*</span>
+                      </span>
+                    </label>
+
+                    <label class="flex items-start gap-3 cursor-pointer">
+                      <input type="checkbox" id="gdpr-age" required class="mt-1 w-4 h-4 accent-brand-600 rounded">
+                      <span class="text-xs text-slate-600 leading-relaxed">
+                        Підтверджую, що мені виповнилося <strong>16 років</strong> (вимога захисту неповнолітніх за ст. 8 GDPR). <span class="text-accent-500">*</span>
+                      </span>
+                    </label>
+
+                    <label class="flex items-start gap-3 cursor-pointer">
+                      <input type="checkbox" id="gdpr-marketing" class="mt-1 w-4 h-4 accent-accent-500 rounded">
+                      <span class="text-xs text-slate-600 leading-relaxed">
+                        Хочу отримувати корисні поради та акційні пропозиції майстра на e-mail <span class="text-slate-400">(окрема добровільна згода, можна відкликати в 1 клік)</span>.
+                      </span>
+                    </label>
+                  </div>
+
+                  <div class="pt-3">
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-bold text-base shadow-lg transition flex items-center justify-center gap-2">
+                      <i class="fa-solid fa-check-circle"></i>
+                      <span>Підтвердити онлайн-запис</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- STEP 4: Confirmation Screen -->
+              <div id="booking-step-4" class="hidden text-center py-6 space-y-5">
+                <div class="w-16 h-16 rounded-full bg-brand-50 text-brand-600 border border-brand-100 flex items-center justify-center text-3xl mx-auto">
+                  <i class="fa-solid fa-check"></i>
+                </div>
+                <div>
+                  <span class="px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">Запис успішно створено!</span>
+                  <h3 class="text-2xl font-extrabold text-slate-900 mt-2">Чекаємо на вас, <span id="conf-client-name">Маріє</span>!</h3>
+                  <p id="conf-details" class="text-sm text-slate-600 mt-1">Комбінований манікюр • Завтра о 14:00</p>
+                </div>
+
+                <div class="max-w-md mx-auto bg-slate-50 rounded-xl p-4 border border-slate-200 text-left space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-500">Автонагадування 1:</span>
+                    <span class="font-bold text-slate-800"><i class="fa-brands fa-telegram text-brand-600 mr-1"></i> За 24 год до візиту</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-500">Автонагадування 2:</span>
+                    <span class="font-bold text-slate-800"><i class="fa-solid fa-comment-sms text-accent-500 mr-1"></i> За 2 год до візиту</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-500">Журнал згоди GDPR:</span>
+                    <span id="conf-gdpr-log" class="font-mono text-slate-600">ID #9482 • Зафіксовано</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <button onclick="switchView('dashboard')" class="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>Переглянути запис у Кабінеті майстра</span>
+                  </button>
+                  <button onclick="resetBookingFlow()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                    Створити ще один запис
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: BUSINESS DASHBOARD MVP (Кабінет майстра / Бізнесу)            -->
+    <!-- ===================================================================== -->
+    <section id="view-dashboard" class="hidden fade-in py-8 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto space-y-6">
+
+        <!-- Top Dashboard Bar + Free Tier 80% Upgrade Trigger Banner (24/30 from Lab 5) -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Кабінет майстра: Олена Коваленко</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">Тариф: Free</span>
+            </div>
+            <p class="text-sm text-slate-500 mt-0.5">Керування розкладом, автонагадуваннями та захистом персональних даних</p>
+          </div>
+
+          <!-- 80% Limit Trigger Banner (24/30 records) -->
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-brand-50 border border-brand-100 px-4 py-3 rounded-xl">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-4 text-xs font-bold text-brand-900">
+                <span>Ліміт Free (80% тригер): <span id="limit-counter">24</span> / 30 записів</span>
+                <span id="limit-percent" class="text-accent-500">80%</span>
+              </div>
+              <div class="w-52 h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="limit-bar" class="h-full bg-accent-500 transition-all duration-500" style="width: 80%"></div>
+              </div>
+            </div>
+            <button onclick="switchView('landing')" class="px-3.5 py-2 rounded-lg bg-accent-500 hover:bg-accent-600 text-white text-xs font-bold whitespace-nowrap transition shadow-sm">
+              Апгрейд на Pro (14 днів)
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Metrics Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">Записів на місяць</span>
+              <i class="fa-solid fa-calendar-days text-brand-600"></i>
+            </div>
+            <p id="kpi-total-bookings" class="text-3xl font-extrabold text-slate-900">24</p>
+            <p class="text-xs text-brand-600 font-semibold mt-1"><i class="fa-solid fa-arrow-trend-up mr-1"></i>+18% до минулого місяця</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">Зменшення неявок</span>
+              <i class="fa-solid fa-user-check text-brand-600"></i>
+            </div>
+            <p class="text-3xl font-extrabold text-brand-600">-58%</p>
+            <p class="text-xs text-slate-500 mt-1">Було 6 неявок → стало 2 / міс</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">Збережений дохід</span>
+              <i class="fa-solid fa-sack-dollar text-accent-500"></i>
+            </div>
+            <p class="text-3xl font-extrabold text-slate-900">+72 $</p>
+            <p class="text-xs text-slate-500 mt-1">Окупність підписки Pro в 2.6x</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">Заповнюваність</span>
+              <i class="fa-solid fa-chart-pie text-brand-600"></i>
+            </div>
+            <p class="text-3xl font-extrabold text-slate-900">84%</p>
+            <p class="text-xs text-brand-600 font-semibold mt-1">Онлайн-запис 24/7 активний</p>
+          </div>
+        </div>
+
+        <!-- Main Workspace Grid: Schedule Table + Automation & GDPR Controls -->
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Schedule & Appointments Table (8 cols) -->
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Найближчі записи клієнтів</h3>
+                <p class="text-xs text-slate-500">Натисніть «Надіслати нагадування» для миттєвого тестування тригера</p>
+              </div>
+              <button onclick="switchView('booking')" class="px-4 py-2 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-plus"></i>
+                <span>Новий запис (Віджет)</span>
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Час / Дата</th>
+                    <th class="py-3.5 px-4">Клієнт</th>
+                    <th class="py-3.5 px-4">Послуга</th>
+                    <th class="py-3.5 px-4">Статус</th>
+                    <th class="py-3.5 px-4 text-right">Дії</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-bookings-list" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Reminder Settings & GDPR Compliance (4 cols) -->
+          <div class="lg:col-span-4 space-y-6">
+            <!-- Reminder Automation Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-bell text-brand-600"></i>
+                  <span>Автонагадування</span>
+                </h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-700">Активно</span>
+              </div>
+
+              <div class="space-y-3 pt-1">
+                <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                  <div>
+                    <p class="text-sm font-bold text-slate-800">За 24 години (Telegram / E-mail)</p>
+                    <p class="text-xs text-slate-500">З кнопкою підтвердження візиту</p>
+                  </div>
+                  <input type="checkbox" checked onchange="showToast('Налаштування нагадування за 24 год оновлено')" class="w-4 h-4 accent-brand-600">
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                  <div>
+                    <p class="text-sm font-bold text-slate-800">За 2 години (SMS-шлюз)</p>
+                    <p class="text-xs text-slate-500">Контрольне нагадування перед виходом</p>
+                  </div>
+                  <input type="checkbox" checked onchange="showToast('Налаштування SMS за 2 год оновлено')" class="w-4 h-4 accent-brand-600">
+                </label>
+              </div>
+            </div>
+
+            <!-- GDPR & Data Privacy Control Card (from Lab 9) -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-shield-halved text-brand-600"></i>
+                  <span>Захист даних (GDPR)</span>
+                </h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-700">Privacy by Design</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Усі персональні дані клієнтів зберігаються у зашифрованому вигляді (TLS + хешування) з регламентом видалення за 8 кроками GDPR.
+              </p>
+              <div class="flex flex-col gap-2">
+                <button onclick="openGdprDeleteModal()" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-user-slash text-accent-500"></i>
+                  <span>Симуляція видалення даних (8 кроків GDPR)</span>
+                </button>
+                <button onclick="openCookieModal()" class="w-full py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold transition">
+                  Перевірити журнал згод (Cookie / E-mail)
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-6 px-4 sm:px-6 lg:px-8 mt-12">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-800">BookFlow SaaS</span>
+        <span>•</span>
+        <span>Наскрізний проєкт (ЛР № 5, 7–16) • Юрисдикція: ТОВ / Дія.City</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#" onclick="event.preventDefault(); showToast('Політика конфіденційності актуальна (GDPR)')" class="hover:text-slate-900">Політика конфіденційності</a>
+        <a href="#" onclick="event.preventDefault(); openCookieModal()" class="text-brand-600 font-semibold hover:underline">Налаштування cookie</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- GDPR COOKIE BANNER (Strictly compliant with Lab 9: equal buttons, off by default) -->
+  <div id="cookie-banner" class="fixed bottom-4 left-4 right-4 z-50 max-w-4xl mx-auto bg-slate-900 text-white p-5 rounded-2xl shadow-2xl border border-slate-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="space-y-1 text-xs sm:text-sm">
+      <p class="font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-cookie-bite text-accent-500"></i>
+        <span>Ми поважаємо вашу приватність (GDPR &amp; ePrivacy)</span>
+      </p>
+      <p class="text-slate-300 text-xs leading-relaxed">
+        Ми використовуємо необхідні файли cookie для роботи сесії та безпеки. Аналітичні та маркетингові cookie вимкнені за замовчуванням і запускаються лише за вашою згодою.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 shrink-0 w-full md:w-auto">
+      <button onclick="acceptCookies('necessary')" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition text-center">
+        Відхилити все
+      </button>
+      <button onclick="openCookieModal()" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 hover:bg-slate-700 text-white text-xs font-bold transition text-center">
+        Налаштувати
+      </button>
+      <button onclick="acceptCookies('all')" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition text-center">
+        Прийняти все
+      </button>
+    </div>
+  </div>
+
+  <!-- COOKIE SETTINGS MODAL -->
+  <div id="cookie-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-extrabold text-lg text-slate-900">Налаштування файлів Cookie</h3>
+        <button onclick="closeCookieModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+          <div>
+            <p class="font-bold text-slate-900">Необхідні (Обов’язково)</p>
+            <p class="text-xs text-slate-500">Авторизація, захист форми запису</p>
+          </div>
+          <input type="checkbox" checked disabled class="w-4 h-4 accent-brand-600">
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+          <div>
+            <p class="font-bold text-slate-900">Аналітичні</p>
+            <p class="text-xs text-slate-500">Конверсія сторінки запису</p>
+          </div>
+          <input type="checkbox" id="cookie-analytics" class="w-4 h-4 accent-brand-600">
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+          <div>
+            <p class="font-bold text-slate-900">Маркетингові</p>
+            <p class="text-xs text-slate-500">Персоналізація пропозицій</p>
+          </div>
+          <input type="checkbox" id="cookie-marketing" class="w-4 h-4 accent-brand-600">
+        </div>
+      </div>
+      <div class="pt-2 flex justify-end gap-2">
+        <button onclick="saveCustomCookies()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">
+          Зберегти вибір у журнал згод
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GDPR DATA DELETION PROCEDURE MODAL (All 8 Steps from Lab 9) -->
+  <div id="gdpr-delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-extrabold text-lg text-slate-900">Регламент видалення даних (8 кроків GDPR)</h3>
+        <button onclick="closeGdprDeleteModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">Обов'язкова процедура обробки запиту суб'єкта персональних даних (загальний строк за GDPR — до 1 місяця):</p>
+      <div class="space-y-2 text-xs">
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between gap-2">
+          <span><strong>1. Прийом:</strong> реєстрація запиту в журналі (кабінет / privacy@)</span>
+          <span class="text-brand-600 font-bold shrink-0">День отримання</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between gap-2">
+          <span><strong>2. Підтвердження:</strong> повідомлення користувачу про прийняття</span>
+          <span class="text-brand-600 font-bold shrink-0">До 3 днів</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between gap-2">
+          <span><strong>3. Перевірка особи:</strong> верифікація з e-mail акаунта без зайвих копій</span>
+          <span class="text-brand-600 font-bold shrink-0">До 5 днів</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between gap-2">
+          <span><strong>4. Визначення ролі:</strong> передача власнику бізнесу (контролеру)</span>
+          <span class="text-brand-600 font-bold shrink-0">До 2 днів</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between gap-2">
+          <span><strong>5. Перевірка винятків:</strong> обмеження доступу до бух. даних</span>
+          <span class="text-brand-600 font-bold shrink-0">До 7 днів</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between gap-2">
+          <span><strong>6. Видалення:</strong> БД, аналітика, SMS/пошта (бекапи до 30–35 днів)</span>
+          <span class="text-brand-600 font-bold shrink-0">До 14 днів</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between gap-2">
+          <span><strong>7. Відповідь:</strong> звіт суб'єкту, що видалено/залишено</span>
+          <span class="text-brand-600 font-bold shrink-0">До 1 місяця</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between gap-2">
+          <span><strong>8. Журнал:</strong> фіксація факту без персональних даних</span>
+          <span class="text-brand-600 font-bold shrink-0">Одразу</span>
+        </div>
+      </div>
+      <button onclick="closeGdprDeleteModal(); showToast('Тестовий запит на видалення зареєстровано за 8-кроковим регламентом #GDPR-104')" class="w-full py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-bold text-sm shadow-md">
+        Запустити симуляцію видалення клієнта
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-20 right-4 z-50 transform translate-x-full opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium max-w-sm">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+    <span id="toast-message">Повідомлення</span>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // --- STATE ---
+    const servicesData = [
+      { id: 1, name: 'Комбінований манікюр + гель-лак', duration: '90 хв', priceUAH: 750, priceUSD: 18 },
+      { id: 2, name: 'Нарощування нігтів (гель / полігель)', duration: '120 хв', priceUAH: 1100, priceUSD: 27 },
+      { id: 3, name: 'Комплекс: манікюр + педикюр', duration: '150 хв', priceUAH: 1450, priceUSD: 35 },
+      { id: 4, name: 'Зняття покриття та укріплення', duration: '60 хв', priceUAH: 500, priceUSD: 12 }
+    ];
+
+    const datesData = ['Сьогодні, 3 гру', 'Завтра, 4 гру', 'Пт, 5 гру', 'Сб, 6 гру', 'Пн, 8 гру'];
+    const timesData = ['10:00', '11:30', '13:00', '14:00', '16:00', '17:30', '19:00'];
+
+    let selectedService = servicesData[0];
+    let selectedDate = datesData[1];
+    let selectedTime = timesData[3];
+
+    let bookings = [
+      { id: 101, date: 'Сьогодні, 3 гру', time: '11:30', client: 'Анна Кравчук', phone: '+380671112233', service: 'Комбінований манікюр + гель-лак', price: '750 ₴', status: 'confirmed', reminded: true },
+      { id: 102, date: 'Сьогодні, 3 гру', time: '14:00', client: 'Ірина Бондаренко', phone: '+380504445566', service: 'Нарощування нігтів', price: '1100 ₴', status: 'reminded', reminded: true },
+      { id: 103, date: 'Сьогодні, 3 гру', time: '16:30', client: 'Вікторія Савченко', phone: '+380937778899', service: 'Зняття покриття та укріплення', price: '500 ₴', status: 'pending', reminded: false },
+      { id: 104, date: 'Завтра, 4 гру', time: '10:00', client: 'Дарина Лисенко', phone: '+380662223344', service: 'Комплекс: манікюр + педикюр', price: '1450 ₴', status: 'confirmed', reminded: true },
+      { id: 105, date: 'Завтра, 4 гру', time: '12:00', client: 'Софія Мельник', phone: '+380975556677', service: 'Комбінований манікюр + гель-лак', price: '750 ₴', status: 'pending', reminded: false },
+      { id: 106, date: 'Пт, 5 гру', time: '15:00', client: 'Катерина Ткачук', phone: '+380638889900', service: 'Нарощування нігтів', price: '1100 ₴', status: 'confirmed', reminded: false }
+    ];
+
+    let monthlyCount = 24; // 80% of 30 on Free plan (upgrade trigger)
+
+    // --- THEME SWITCHER ---
+    function changeTheme(themeName) {
+      document.body.setAttribute('data-theme', themeName);
+      const labels = {
+        emerald: 'Смарагд і Теракота',
+        dark: 'Глибокий Темний / Неон',
+        lavender: 'Лавандовий та Бурштиновий'
+      };
+      showToast(`Активовано палітру: «${labels[themeName]}»`);
+    }
+
+    // --- NAVIGATION ---
+    function switchView(viewName) {
+      ['landing', 'booking', 'dashboard'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${v}`);
+        navBtn.classList.remove('tab-active');
+        navBtn.classList.add('tab-inactive');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${viewName}`);
+      activeBtn.classList.remove('tab-inactive');
+      activeBtn.classList.add('tab-active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- CALCULATOR (LANDING) ---
+    function updateCalculator() {
+      const noShows = parseInt(document.getElementById('calc-noshows').value, 10);
+      const price = parseInt(document.getElementById('calc-price').value, 10);
+      const totalLoss = noShows * price;
+      const saved = Math.round(totalLoss * 0.58); // 58% reduction
+
+      document.getElementById('calc-noshows-val').textContent = `${noShows} візитів`;
+      document.getElementById('calc-price-val').textContent = `${price} $`;
+      document.getElementById('calc-loss').textContent = `${totalLoss} $`;
+      document.getElementById('calc-saved').textContent = `+${saved} $/міс`;
+    }
+
+    // --- PRICING GRID (Good-Better-Best) ---
+    function renderPricing() {
+      const isLaunch = document.getElementById('toggle-launch').checked;
+      const isAnnual = document.getElementById('toggle-annual').checked;
+      const discountMult = isAnnual ? 0.8 : 1;
+
+      const plans = [
+        {
+          name: 'Free',
+          desc: 'Для старту приватного майстра',
+          basePrice: 0,
+          launchPrice: 0,
+          popular: false,
+          features: [
+            'До 30 записів на місяць',
+            '1 спеціаліст / календар',
+            'Лише e-mail нагадування',
+            'Історія записів 30 днів',
+            'Брендинг «Powered by BookFlow»'
+          ],
+          cta: 'Почати безкоштовно'
+        },
+        {
+          name: 'Basic',
+          desc: 'Для стабільного потоку клієнтів',
+          basePrice: 12,
+          launchPrice: 9,
+          popular: false,
+          features: [
+            'До 200 записів на місяць',
+            'Без брендингу BookFlow',
+            'SMS-пакети нагадувань',
+            'Повна історія клієнтів',
+            'Базова підтримка в чаті'
+          ],
+          cta: 'Обрати Basic'
+        },
+        {
+          name: 'Pro',
+          desc: 'Максимум захисту від неявок',
+          basePrice: 27,
+          launchPrice: 19,
+          popular: true,
+          features: [
+            'Безліміт записів та клієнтів',
+            'Автонагадування Telegram / Viber / SMS',
+            'Онлайн-оплата та передоплата',
+            'Аналітика завантаження та виручки',
+            'Експорт бази та звітів'
+          ],
+          cta: 'Спробувати Pro 14 днів'
+        },
+        {
+          name: 'Business',
+          desc: 'Для салонів, шкіл та студій',
+          basePrice: 65,
+          launchPrice: 49,
+          popular: false,
+          features: [
+            'До 10 майстрів / кабінетів',
+            'Єдиний командний розклад',
+            'Ролі адміністратора та майстрів',
+            'API та інтеграції з CRM',
+            'Персональний менеджер'
+          ],
+          cta: 'Підключити студію'
+        }
+      ];
+
+      const grid = document.getElementById('pricing-grid');
+      grid.innerHTML = plans.map(plan => {
+        const rawPrice = isLaunch ? plan.launchPrice : plan.basePrice;
+        const finalPrice = Math.round(rawPrice * discountMult);
+        const cardStyle = plan.popular
+          ? 'bg-slate-900 text-white border-2 border-accent-500 shadow-xl relative'
+          : 'bg-white text-slate-900 border border-slate-200 shadow-sm';
+        const btnStyle = plan.popular
+          ? 'bg-accent-500 hover:bg-accent-600 text-white shadow-md'
+          : 'bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-100';
+
+        return `
+          <div class="${cardStyle} rounded-2xl p-6 flex flex-col justify-between">
+            ${plan.popular ? '<span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-accent-500 text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow">Найпопулярніший</span>' : ''}
+            <div>
+              <h3 class="text-xl font-extrabold">${plan.name}</h3>
+              <p class="text-xs ${plan.popular ? 'text-slate-400' : 'text-slate-500'} mt-1">${plan.desc}</p>
+              <div class="my-5 flex items-baseline gap-1.5">
+                <span class="text-4xl font-extrabold">${finalPrice} $</span>
+                <span class="text-xs ${plan.popular ? 'text-slate-400' : 'text-slate-500'}">/ міс</span>
+                ${(rawPrice > 0 && (isLaunch || isAnnual)) ? `<span class="text-xs line-through text-slate-400 ml-1">${plan.basePrice} $</span>` : ''}
+              </div>
+              <ul class="space-y-2.5 text-xs sm:text-sm mb-6">
+                ${plan.features.map(f => `
+                  <li class="flex items-start gap-2">
+                    <i class="fa-solid fa-check ${plan.popular ? 'text-emerald-400' : 'text-brand-600'} mt-1"></i>
+                    <span class="${plan.popular ? 'text-slate-200' : 'text-slate-600'}">${f}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+            <button onclick="switchView('dashboard'); showToast('Обрано тариф ${plan.name} (${finalPrice} $/міс)')" class="w-full py-3 rounded-xl font-bold text-sm transition ${btnStyle}">
+              ${plan.cta}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- CLIENT BOOKING WIDGET ---
+    function renderBookingWidget() {
+      // Services
+      const sList = document.getElementById('services-list');
+      sList.innerHTML = servicesData.map(s => {
+        const active = s.id === selectedService.id;
+        return `
+          <div onclick="selectService(${s.id})" class="p-4 rounded-xl border-2 cursor-pointer transition flex items-center justify-between ${active ? 'border-brand-600 bg-brand-50' : 'border-slate-200 hover:border-slate-300'}">
+            <div>
+              <p class="font-bold text-slate-900 text-sm sm:text-base">${s.name}</p>
+              <p class="text-xs text-slate-500 mt-0.5"><i class="fa-regular fa-clock mr-1"></i>${s.duration}</p>
+            </div>
+            <div class="text-right">
+              <p class="font-extrabold text-brand-600 text-base">${s.priceUAH} ₴</p>
+              <p class="text-[11px] text-slate-400">~${s.priceUSD} $</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Dates
+      document.getElementById('date-slots').innerHTML = datesData.map(d => {
+        const active = d === selectedDate;
+        return `
+          <button type="button" onclick="selectDate('${d}')" class="py-2.5 px-2 rounded-xl border text-xs font-bold transition ${active ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+            ${d}
+          </button>
+        `;
+      }).join('');
+
+      // Times
+      document.getElementById('time-slots').innerHTML = timesData.map(t => {
+        const active = t === selectedTime;
+        return `
+          <button type="button" onclick="selectTime('${t}')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition ${active ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+            ${t}
+          </button>
+        `;
+      }).join('');
+
+      // Update Summary Card
+      document.getElementById('summary-service').textContent = selectedService.name;
+      document.getElementById('summary-datetime').innerHTML = `<i class="fa-regular fa-clock mr-1"></i> ${selectedDate}, ${selectedTime} (${selectedService.duration})`;
+      document.getElementById('summary-price').textContent = `${selectedService.priceUAH} ₴ (${selectedService.priceUSD} $)`;
+    }
+
+    function selectService(id) {
+      selectedService = servicesData.find(s => s.id === id);
+      renderBookingWidget();
+    }
+    function selectDate(d) {
+      selectedDate = d;
+      renderBookingWidget();
+    }
+    function selectTime(t) {
+      selectedTime = t;
+      renderBookingWidget();
+    }
+
+    function goToBookingStep(step) {
+      [1, 2, 3, 4].forEach(s => {
+        document.getElementById(`booking-step-${s}`).classList.add('hidden');
+        if (s <= 3) {
+          const ind = document.getElementById(`step-ind-${s}`);
+          if (s === step) {
+            ind.className = 'text-brand-600 flex items-center gap-1.5';
+            ind.querySelector('span').className = 'w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs';
+          } else if (s < step) {
+            ind.className = 'text-brand-600 flex items-center gap-1.5';
+            ind.querySelector('span').className = 'w-6 h-6 rounded-full bg-brand-500 text-white flex items-center justify-center text-xs';
+          } else {
+            ind.className = 'text-slate-400 flex items-center gap-1.5';
+            ind.querySelector('span').className = 'w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs';
+          }
+        }
+      });
+      document.getElementById(`booking-step-${step}`).classList.remove('hidden');
+    }
+
+    function submitClientBooking(e) {
+      e.preventDefault();
+      const name = document.getElementById('client-name').value.trim();
+      const email = document.getElementById('client-email').value.trim();
+      const phone = document.getElementById('client-phone').value.trim() || email;
+      const marketingConsent = document.getElementById('gdpr-marketing').checked;
+
+      const newBooking = {
+        id: Date.now(),
+        date: selectedDate,
+        time: selectedTime,
+        client: name,
+        phone: phone,
+        service: selectedService.name,
+        price: `${selectedService.priceUAH} ₴`,
+        status: 'confirmed',
+        reminded: false,
+        isNew: true
+      };
+
+      bookings.unshift(newBooking);
+      monthlyCount++;
+      updateDashboard();
+
+      document.getElementById('conf-client-name').textContent = name;
+      document.getElementById('conf-details').textContent = `${selectedService.name} • ${selectedDate} о ${selectedTime}`;
+      document.getElementById('conf-gdpr-log').textContent = `ID #${Math.floor(1000 + Math.random() * 9000)} • Маркетинг: ${marketingConsent ? 'Так' : 'Ні'}`;
+
+      goToBookingStep(4);
+      showToast('Запис створено та синхронізовано з кабінетом майстра!');
+    }
+
+    function resetBookingFlow() {
+      document.getElementById('client-booking-form').reset();
+      goToBookingStep(1);
+    }
+
+    // --- BUSINESS DASHBOARD ---
+    function updateDashboard() {
+      document.getElementById('badge-count').textContent = bookings.length;
+      document.getElementById('kpi-total-bookings').textContent = monthlyCount;
+      document.getElementById('limit-counter').textContent = monthlyCount;
+      const pct = Math.min(100, Math.round((monthlyCount / 30) * 100));
+      document.getElementById('limit-percent').textContent = `${pct}%`;
+      document.getElementById('limit-bar').style.width = `${pct}%`;
+
+      const tbody = document.getElementById('dashboard-bookings-list');
+      tbody.innerHTML = bookings.map(b => {
+        let statusBadge = '';
+        if (b.status === 'confirmed') {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700 border border-brand-100"><i class="fa-solid fa-check"></i> Підтверджено</span>';
+        } else if (b.status === 'reminded') {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700 border border-brand-100"><i class="fa-brands fa-telegram"></i> Нагадано</span>';
+        } else {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-regular fa-clock"></i> Очікує</span>';
+        }
+
+        return `
+          <tr class="${b.isNew ? 'bg-brand-50' : 'hover:bg-slate-50'} transition">
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <p class="font-bold text-slate-900">${b.time}</p>
+              <p class="text-xs text-slate-500">${b.date}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2">
+                <p class="font-bold text-slate-900">${b.client}</p>
+                ${b.isNew ? '<span class="px-1.5 py-0.5 text-[10px] font-extrabold uppercase bg-accent-500 text-white rounded">Новий</span>' : ''}
+              </div>
+              <p class="text-xs text-slate-500">${b.phone}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <p class="text-slate-800 font-medium text-xs sm:text-sm">${b.service}</p>
+              <p class="text-xs font-bold text-brand-600">${b.price}</p>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              ${statusBadge}
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
+              <button onclick="sendManualReminder(${b.id})" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-100 text-xs font-bold transition" title="Надіслати нагадування у Telegram / SMS">
+                <i class="fa-solid fa-paper-plane mr-1"></i> Надіслати нагадування
+              </button>
+              ${b.status === 'pending' ? `
+                <button onclick="confirmBooking(${b.id})" class="px-2.5 py-1.5 rounded-lg bg-accent-500 hover:bg-accent-600 text-white text-xs font-bold transition" title="Підтвердити">
+                  <i class="fa-solid fa-check"></i>
+                </button>
+              ` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function sendManualReminder(id) {
+      const booking = bookings.find(b => b.id === id);
+      if (booking) {
+        booking.status = 'reminded';
+        booking.reminded = true;
+        updateDashboard();
+        showToast(`Нагадування надіслано клієнту ${booking.client} (${booking.phone})`);
+      }
+    }
+
+    function confirmBooking(id) {
+      const booking = bookings.find(b => b.id === id);
+      if (booking) {
+        booking.status = 'confirmed';
+        updateDashboard();
+        showToast(`Візит клієнта ${booking.client} підтверджено!`);
+      }
+    }
+
+    // --- GDPR & COOKIE MODALS ---
+    function acceptCookies(mode) {
+      document.getElementById('cookie-banner').classList.add('hidden');
+      const msg = mode === 'all'
+        ? 'Згоду на всі cookie записано в журнал (версія політики 1.2)'
+        : 'Збережено лише необхідні cookie (аналітика та маркетинг вимкнені)';
+      showToast(msg);
+    }
+
+    function openCookieModal() {
+      document.getElementById('cookie-modal').classList.remove('hidden');
+    }
+    function closeCookieModal() {
+      document.getElementById('cookie-modal').classList.add('hidden');
+    }
+    function saveCustomCookies() {
+      const analytics = document.getElementById('cookie-analytics').checked;
+      const marketing = document.getElementById('cookie-marketing').checked;
+      closeCookieModal();
+      document.getElementById('cookie-banner').classList.add('hidden');
+      showToast(`Вибір збережено (Аналітика: ${analytics ? 'Так' : 'Ні'}, Маркетинг: ${marketing ? 'Так' : 'Ні'})`);
+    }
+
+    function openGdprDeleteModal() {
+      document.getElementById('gdpr-delete-modal').classList.remove('hidden');
+    }
+    function closeGdprDeleteModal() {
+      document.getElementById('gdpr-delete-modal').classList.add('hidden');
+    }
+
+    // --- TOAST ---
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('translate-x-full', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-x-full', 'opacity-0');
+      }, 3500);
+    }
+
+    // --- INIT ---
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCalculator();
+      renderPricing();
+      renderBookingWidget();
+      updateDashboard();
+    });
+  </script>
+</body>
+</html>
